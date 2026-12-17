@@ -1,4 +1,4 @@
-"""Write the cold-email subject-line formula entry to the output directory.
+"""Cold-email subject-line formula: recipient, trigger, outcome, no added cost.
 
 The judged artifact is a single reusable fill-in subject-line formula plus
 one filled example, under 40 words in total and inside the competition's
@@ -21,7 +21,7 @@ ENTRY = (
 
 
 def output_dir():
-    """The grader hands over an output directory; default to /output."""
+    """Output directory from the grader, falling back to /output."""
     return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
 
 
