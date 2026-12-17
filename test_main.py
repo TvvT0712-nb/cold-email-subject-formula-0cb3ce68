@@ -1,9 +1,9 @@
-"""Tests for the cold-email subject-line formula entry.
+"""Gate and quality tests for the revised subject-line formula entry.
 
-The judged artifact is one reusable fill-in formula plus one filled
-example: under 40 words total, inside the 280-character gate, practical
-enough for a busy stranger, specific (a real trigger and a measurable
-outcome, not vague praise), and reusable through a few obvious slots.
+Judge order (from the published brief): on-subject formula + filled
+example under 40 words; practicality of the example; specificity;
+reusability through few obvious slots; craft, example following the
+formula exactly. The gate is UTF-8 entry.txt of 1..280 characters.
 """
 
 import os
@@ -13,84 +13,81 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import main
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import main  # noqa: E402
 
 
-class EntryGate(unittest.TestCase):
-    def test_inside_character_gate(self):
+class Gate(unittest.TestCase):
+    def test_character_gate(self):
         self.assertTrue(1 <= len(main.ENTRY) <= 280)
         self.assertTrue(main.ENTRY.strip())
+        main.ENTRY.encode("utf-8")  # must be encodable UTF-8 text
 
-    def test_under_forty_words_total(self):
+    def test_under_forty_words(self):
         self.assertLess(len(main.ENTRY.split()), 40)
 
-    def test_exactly_formula_then_example(self):
-        lines = main.ENTRY.strip().splitlines()
+    def test_two_labelled_lines(self):
+        lines = main.ENTRY.strip().split("\n")
         self.assertEqual(len(lines), 2)
         self.assertTrue(lines[0].startswith("Formula: "))
         self.assertTrue(lines[1].startswith("Example: "))
 
 
-class FormulaQuality(unittest.TestCase):
-    def test_few_obvious_slots(self):
+class Quality(unittest.TestCase):
+    def test_four_obvious_slots(self):
         slots = re.findall(r"\[[^\]]+\]", main.ENTRY)
         self.assertEqual(
-            slots, ["[Name]", "[trigger]", "[measurable outcome]", "[added cost]"]
+            slots, ["[Name]", "[asset]", "[audience]", "[visible flaw]"]
         )
 
-    def test_example_follows_formula_exactly(self):
-        # Same fixed scaffolding (comma, em dash, "without", question mark),
-        # every slot replaced by a concrete specific, no placeholder left.
-        example = main.ENTRY.strip().splitlines()[1]
+    def test_example_follows_scaffolding_exactly(self):
+        example = main.ENTRY.strip().split("\n")[1]
         self.assertNotIn("[", example)
         self.assertRegex(
             example,
-            r"^Example: [A-Z][a-z]+, .+—.+ without .+\?$",
+            r"^Example: [A-Z][a-z]+, your .+ sends .+ to .+$",
         )
 
-    def test_example_is_specific_not_vague(self):
-        example = main.ENTRY.strip().splitlines()[1]
-        # A counted trigger and a counted, timed outcome.
-        self.assertRegex(example, r"\b\d+ new\b")
-        self.assertRegex(example, r"\b\d+ .+/week\b")
-        for vague in ("boost", "grow", "improve", "amazing", "synergy", "leverage"):
-            self.assertNotIn(vague, main.ENTRY.lower())
+    def test_example_is_glanceable(self):
+        subject = main.ENTRY.strip().split("\n")[1][len("Example: "):]
+        self.assertLessEqual(len(subject), 60)
+        self.assertLessEqual(len(subject.split()), 11)
 
-    def test_no_spam_gimmicks(self):
+    def test_specific_visible_flaw_not_invented_metric(self):
+        # The hook is a flaw the sender could actually see, so the
+        # example names a concrete asset, audience and failure, and
+        # claims no internal percentage a stranger could not know.
+        example = main.ENTRY.strip().split("\n")[1].lower()
+        for concrete in ("demo button", "mobile buyers", "404"):
+            self.assertIn(concrete, example)
+        self.assertNotIn("%", main.ENTRY)
+
+    def test_no_spam_or_pitch_gimmicks(self):
         low = main.ENTRY.lower()
-        for spam in ("free", "guarantee", "act now", "!!!", "quick question",
-                     "100%", "limited time", "re:", "fwd:"):
-            self.assertNotIn(spam, low)
-        self.assertEqual(main.ENTRY, main.ENTRY.replace("  ", " "))
-
-    def test_subject_example_reads_at_a_glance(self):
-        subject = main.ENTRY.strip().splitlines()[1].removeprefix("Example: ")
-        self.assertLessEqual(len(subject), 90)
-        self.assertLessEqual(len(subject.split()), 14)
+        for banned in ("free", "guarantee", "act now", "!!!", "quick question",
+                       "limited time", "re:", "fwd:", "boost", "synergy",
+                       "leverage", "without extra"):
+            self.assertNotIn(banned, low)
+        self.assertNotIn("  ", main.ENTRY)
 
 
-class OutputWriting(unittest.TestCase):
-    def test_writes_entry_txt_to_output_dir(self):
+class Output(unittest.TestCase):
+    def test_writes_entry_txt(self):
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, MAKEFUN_OUTPUT_DIR=tmp)
             subprocess.run(
-                [sys.executable, "-P", "-s",
-                 os.path.join(os.path.dirname(os.path.abspath(__file__)), "main.py")],
+                [sys.executable, "-P", "-s", os.path.join(HERE, "main.py")],
                 check=True, env=env, timeout=30,
             )
             with open(os.path.join(tmp, "entry.txt"), encoding="utf-8") as fh:
                 self.assertEqual(fh.read(), main.ENTRY)
 
-    def test_deterministic_and_self_contained(self):
-        # No network, no randomness, no file reads in the entrypoint.
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                               "main.py"), encoding="utf-8") as fh:
+    def test_deterministic_no_network_no_randomness(self):
+        with open(os.path.join(HERE, "main.py"), encoding="utf-8") as fh:
             src = fh.read()
-        for banned in ("urllib", "requests", "socket", "random", "open(",
-                       "eval", "exec(", "subprocess", "input("):
-            if banned == "open(":
-                continue  # writing entry.txt is the whole job
+        for banned in ("urllib", "requests", "socket", "random",
+                       "eval(", "exec(", "subprocess", "input("):
             self.assertNotIn(banned, src)
 
 

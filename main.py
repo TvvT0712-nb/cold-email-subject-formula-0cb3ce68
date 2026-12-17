@@ -1,47 +1,44 @@
-"""Cold-email subject-line formula: recipient, trigger, outcome, no added cost.
+"""Cold-email subject-line formula built on a visible flaw.
 
-The judged artifact is a single reusable fill-in subject-line formula plus
-one filled example, under 40 words in total and inside the competition's
-280-character gate. The formula names the recipient, hooks on a concrete
-trigger at their company, promises a measurable outcome, and removes the
-obvious added cost -- the four things a busy stranger scans for before
-deleting. Four obvious slots let any outreach team refill it for another
-recipient, offer, or sender without rewriting.
+Revision angle: the previous entry promised a measurable outcome
+"without added cost" -- the generic pitch every outreach tool sends,
+with numbers a stranger could not know. This version claims only
+what the sender could actually see: a named recipient, their own
+asset, the audience it mishandles, and the concrete visible flaw it
+sends them to. No promise, no invented metric, nothing to delete on
+sight; the recipient opens to see the evidence. Four slots refill
+for any recipient, asset, audience and flaw without rewriting.
 
-Single file, deterministic, no network, no inputs, no dependencies.
+Deterministic, single file, no network, no dependencies. Writes the
+entry to entry.txt in MAKEFUN_OUTPUT_DIR (default /output), inside
+the 280-character gate and under 40 words.
 """
 
 import os
 
-ENTRY = (
-    "Formula: [Name], [trigger]\u2014[measurable outcome] without [added cost]?\n"
-    "Example: Maya, 3 new Austin clinics\u2014fill 12 cancelled slots/week "
-    "without extra hires?\n"
-)
+FORMULA = "Formula: [Name], your [asset] sends [audience] to [visible flaw]"
+EXAMPLE = "Example: Maya, your demo button sends mobile buyers to a 404"
+ENTRY = FORMULA + "\n" + EXAMPLE + "\n"
+
+MAX_CHARS = 280
+MAX_WORDS = 40  # strictly under
 
 
-def output_dir():
-    """Output directory from the grader, falling back to /output."""
-    return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-
-
-def check(entry):
-    """Fail loudly rather than ship an entry outside the gate."""
-    if not 1 <= len(entry) <= 280:
-        raise ValueError("entry outside 1..280 characters")
-    if len(entry.split()) >= 40:
+def render():
+    """Return the entry text, refusing anything outside the gate."""
+    if not ENTRY.strip() or len(ENTRY) > MAX_CHARS:
+        raise ValueError("entry outside the 1..280 character gate")
+    if len(ENTRY.split()) >= MAX_WORDS:
         raise ValueError("entry is not under 40 words")
-    if not entry.strip():
-        raise ValueError("entry is only white space")
-    return entry
+    return ENTRY
 
 
 def main():
-    out = output_dir()
+    out = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out, exist_ok=True)
-    path = os.path.join(out, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(check(ENTRY))
+    with open(os.path.join(out, "entry.txt"), "w",
+              encoding="utf-8", newline="\n") as fh:
+        fh.write(render())
 
 
 if __name__ == "__main__":
