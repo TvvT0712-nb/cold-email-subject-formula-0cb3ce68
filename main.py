@@ -1,4 +1,4 @@
-"""Cold-email subject-line formula built on a visible flaw.
+"""Subject lines that name one visible flaw, nothing invented.
 
 Revision angle: the previous entry promised a measurable outcome
 "without added cost" -- the generic pitch every outreach tool sends,
