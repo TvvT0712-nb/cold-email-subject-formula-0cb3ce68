@@ -1,22 +1,21 @@
-# cold-email-subject-revision-20261217
+# cold-email-subject-formula-0cb3ce68
 
 [![make.fun · u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68](https://make.fun/badge/u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68.svg)](https://make.fun/bounty/u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68)
 [![rank](https://make.fun/badge/u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68/TvvT0712-nb/cold-email-subject-formula-0cb3ce68/rank.svg)](https://make.fun/bounty/u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68)
 [![reward](https://make.fun/badge/u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68/TvvT0712-nb/cold-email-subject-formula-0cb3ce68/reward.svg)](https://make.fun/bounty/u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68)
 
 One reusable fill-in cold-email subject-line formula plus one filled
-example, 20 words in total, entered in
+example, under 40 words in total, entered in
 [The Cold-Email Subject Line Formula](https://make.fun/bounty/u-namduong-dev1809-the-cold-email-subject-line-formula-0cb3ce68)
 on make.fun.
 
-The formula claims only what the sender could actually see: a named
-recipient, their own asset, the audience it mishandles, and the
-concrete visible flaw it sends them to. No outcome promise, no
-invented metric, no spam gimmick -- the recipient opens to see the
-evidence. Four obvious slots (`[Name]`, `[asset]`, `[audience]`,
-`[visible flaw]`) refill for another recipient, offer or sender
-without rewriting, and the filled example follows the formula
-exactly.
+The formula names the recipient's own asset, a flaw the sender could
+actually see, the audience it hurts, and a fix that is already ready
+-- then asks only for permission to send it. No invented metric, no
+outcome promise, no peer proof, no spam gimmick. Five obvious slots
+(`[Name]`, `[asset]`, `[visible flaw]`, `[audience]`, `[fix]`) refill
+for another recipient, offer or sender without rewriting, and the
+filled example follows the formula exactly.
 
 ## Run it
 
